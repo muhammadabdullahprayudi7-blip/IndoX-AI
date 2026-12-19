@@ -1,0 +1,767 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IndoX AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #050b18;
+    color: white;
+    min-height: 100vh;
+}
+
+header {
+    height: 68px;
+    display: flex;
+    align-items: center;
+    padding: 0 22px;
+    background: #0c172b;
+    border-bottom: 1px solid #203a60;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: #55caff;
+    letter-spacing: .5px;
+}
+
+.status {
+    margin-left: auto;
+    color: #4ade80;
+    font-size: 13px;
+}
+
+/* HOLOGRAM LOGO */
+
+.holo-logo {
+    width: 105px;
+    height: 105px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 25px;
+}
+
+.holo-cube {
+    width: 65px;
+    height: 65px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    border: 2px solid #00d9ff;
+    border-radius: 10px;
+    background: linear-gradient(135deg,
+        rgba(0, 217, 255, .2),
+        rgba(28, 80, 255, .12));
+    box-shadow:
+        0 0 12px #00bfff,
+        inset 0 0 15px rgba(0, 217, 255, .3);
+    transform: rotate(45deg);
+}
+
+.cube-x {
+    font-size: 49px;
+    font-weight: bold;
+    line-height: 1;
+    color: #fff;
+    text-shadow: 0 0 12px #00d9ff;
+    transform: rotate(-45deg);
+}
+
+.energy-ring {
+    position: absolute;
+    width: 105px;
+    height: 38px;
+    border: 2px solid #00cfff;
+    border-radius: 50%;
+    transform: rotate(-28deg);
+    opacity: .85;
+    box-shadow: 0 0 12px #008cff;
+}
+
+/* ANIMASI BERPIKIR */
+
+.thinking {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 14px;
+    background: #101f36;
+    border: 1px solid #155c91;
+    border-radius: 15px;
+    max-width: 340px;
+    align-self: flex-start;
+    box-shadow: 0 0 15px rgba(0, 170, 255, .12);
+}
+
+.thinking-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+
+.thinking .holo-cube {
+    width: 27px;
+    height: 27px;
+    border-radius: 5px;
+    animation: cubeSpin 2.5s linear infinite;
+}
+
+.thinking .cube-x {
+    font-size: 22px;
+}
+
+.thinking .energy-ring {
+    width: 44px;
+    height: 18px;
+    border-width: 1.5px;
+    animation: ringSpin 2s linear infinite;
+}
+
+.thinking-text {
+    font-size: 13px;
+    color: #8bdcff;
+    line-height: 1.6;
+}
+
+.thinking-title {
+    font-size: 14px;
+    color: white;
+    font-weight: bold;
+}
+
+@keyframes cubeSpin {
+    from { transform: rotate(45deg); }
+    to { transform: rotate(405deg); }
+}
+
+@keyframes ringSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+.menu-btn {
+    background: #142943;
+    border: 1px solid #28547a;
+    color: #55caff;
+    font-size: 22px;
+    padding: 8px 12px;
+    margin-right: 15px;
+}
+
+.sidebar {
+    position: fixed;
+    top: 68px;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    background: #0c172b;
+    border-right: 1px solid #203a60;
+    padding: 18px;
+    z-index: 100;
+    transform: translateX(-100%);
+    transition: transform .3s ease;
+    overflow-y: auto;
+}
+
+.sidebar.open {
+    transform: translateX(0);
+}
+
+.new-chat-btn {
+    width: 100%;
+    margin-bottom: 20px;
+    background: #1269a8;
+}
+
+.history-title {
+    color: #8da9c7;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.history-item {
+    background: #14243a;
+    padding: 12px;
+    border-radius: 9px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+main {
+    max-width: 900px;
+    margin: auto;
+    padding: 25px 18px;
+}
+
+.welcome {
+    text-align: center;
+    margin: 65px 0 45px;
+}
+
+.welcome h1 {
+    font-size: 38px;
+    color: #55baff;
+}
+
+.welcome p {
+    color: #9aabc2;
+}
+
+#messages {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding-bottom: 25px;
+}
+
+.message {
+    padding: 15px;
+    border-radius: 14px;
+    max-width: 85%;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.user {
+    background: #174d7c;
+    align-self: flex-end;
+}
+
+.ai {
+    background: #152238;
+    align-self: flex-start;
+}
+
+.composer {
+    position: sticky;
+    bottom: 12px;
+    display: flex;
+    gap: 10px;
+    background: #101a2d;
+    padding: 12px;
+    border: 1px solid #30445f;
+    border-radius: 15px;
+}
+
+textarea {
+    flex: 1;
+    background: transparent;
+    color: white;
+    border: 0;
+    outline: none;
+    resize: none;
+    font-size: 16px;
+    min-height: 35px;
+    font-family: inherit;
+}
+
+button {
+    background: #168be0;
+    color: white;
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 20px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .5;
+}
+
+@media(max-width: 600px) {
+    .welcome {
+        margin-top: 45px;
+    }
+
+    .welcome h1 {
+        font-size: 30px;
+    }
+
+    .message {
+        max-width: 95%;
+    }
+
+    header {
+        padding: 0 14px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .thinking .holo-cube,
+    .thinking .energy-ring {
+        animation-duration: 8s;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <button id="menuBtn" class="menu-btn" onclick="toggleSidebar()">☰</button>
+
+    <div class="logo">🇮🇩 IndoX AI</div>
+
+    <div class="status">● SERVER ONLINE</div>
+</header>
+
+<main>
+<aside class="sidebar" id="sidebar">
+
+    <button class="new-chat-btn" onclick="newChat()">
+        + Chat Baru
+    </button>
+
+    <div class="history-title">RIWAYAT PERCAKAPAN</div>
+
+    <div id="historyList"></div>
+
+</aside>
+<section class="welcome" id="welcome">
+
+    <div class="holo-logo">
+        <div class="energy-ring"></div>
+        <div class="holo-cube">
+            <span class="cube-x">X</span>
+        </div>
+    </div>
+
+    <h1>Halo, Indonesia!</h1>
+    <p>Selamat datang di IndoX AI.</p>
+    <p>Asisten AI masa depan dimulai di sini.</p>
+
+</section>
+
+<div id="messages"></div>
+
+<div class="composer">
+    <textarea
+        id="input"
+        placeholder="Tanyakan sesuatu kepada IndoX AI..."
+    ></textarea>
+
+    <button id="send" onclick="handleSendClick()">
+    Kirim
+</button>
+</div>
+
+</main>
+
+<script>
+const input = document.getElementById("input");
+const messages = document.getElementById("messages");
+const welcome = document.getElementById("welcome");
+const send = document.getElementById("send");
+let chatHistory = JSON.parse(
+    localStorage.getItem("indox_history") || "[]"
+);
+
+let currentChatId = Date.now();
+let isLoadingChat = false;
+function saveHistory() {
+    localStorage.setItem(
+        "indox_history",
+        JSON.stringify(chatHistory)
+    );
+
+    renderHistory();
+}
+
+
+function renderHistory() {
+    const list = document.getElementById("historyList");
+    list.innerHTML = "";
+
+    chatHistory.forEach(chat => {
+        const item = document.createElement("div");
+        item.className = "history-item";
+
+        const title = document.createElement("span");
+        title.textContent = chat.title || "Percakapan baru";
+
+        const renameBtn = document.createElement("button");
+        renameBtn.textContent = "✏️";
+        renameBtn.title = "Ubah nama percakapan";
+
+        renameBtn.onclick = (event) => {
+            event.stopPropagation();
+
+            const newTitle = prompt(
+                "Masukkan nama percakapan baru:",
+                chat.title || "Percakapan baru"
+            );
+
+            if (newTitle && newTitle.trim()) {
+                chat.title = newTitle.trim();
+                saveHistory();
+            }
+        };
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "🗑️";
+        deleteBtn.title = "Hapus percakapan";
+
+        deleteBtn.onclick = (event) => {
+            event.stopPropagation();
+            deleteChat(chat.id);
+        };
+
+        item.onclick = () => loadChat(chat.id);
+
+        item.appendChild(title);
+        item.appendChild(renameBtn);
+        item.appendChild(deleteBtn);
+
+        list.appendChild(item);
+    });
+}
+function deleteChat(id) {
+    const confirmDelete = confirm(
+        "Yakin ingin menghapus percakapan ini?"
+    );
+
+    if (!confirmDelete) return;
+
+    chatHistory = chatHistory.filter(
+        chat => chat.id !== id
+    );
+
+    if (currentChatId === id) {
+        currentChatId = Date.now();
+        messages.innerHTML = "";
+        welcome.style.display = "block";
+    }
+
+    saveHistory();
+}
+function loadChat(id) {
+    const chat = chatHistory.find(c => c.id === id);
+    if (!chat) return;
+
+    currentChatId = id;
+    isLoadingChat = true;
+
+    messages.innerHTML = "";
+    welcome.style.display = "none";
+
+    chat.messages.forEach(msg => {
+        addMessage(msg.text, msg.type);
+    });
+
+    isLoadingChat = false;
+
+    document.getElementById("sidebar").classList.remove("open");
+}
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("open");
+}
+
+function newChat() {
+    currentChatId = Date.now();
+
+    messages.innerHTML = "";
+    welcome.style.display = "block";
+
+    document.getElementById("sidebar").classList.remove("open");
+}
+function addMessage(text, type) {
+    const div = document.createElement("div");
+    div.className = "message " + type;
+    div.textContent = text;
+
+    messages.appendChild(div);
+
+    if (!isLoadingChat) {
+        let chat = chatHistory.find(
+            c => c.id === currentChatId
+        );
+
+        if (!chat) {
+            chat = {
+                id: currentChatId,
+                title: type === "user" ? text.slice(0, 35) : "Percakapan baru",
+                messages: []
+            };
+
+            chatHistory.unshift(chat);
+        }
+
+        chat.messages.push({
+            text: text,
+            type: type
+        });
+
+        saveHistory();
+    }
+
+    window.scrollTo({
+        top: document.body.scrollHeight,
+        behavior: "smooth"
+    });
+}
+function createThinking() {
+    const box = document.createElement("div");
+    box.className = "thinking";
+
+    box.innerHTML = `
+        <div class="thinking-icon">
+            <div class="energy-ring"></div>
+            <div class="holo-cube">
+                <span class="cube-x">X</span>
+            </div>
+        </div>
+
+        <div>
+            <div class="thinking-title">
+                IndoX AI sedang berpikir...
+            </div>
+            <div class="thinking-text" id="thinkingText">
+                Menganalisis pesan...
+            </div>
+        </div>
+    `;
+
+    messages.appendChild(box);
+
+    const activities = [
+        "Menganalisis pesan...",
+        "Memproses informasi...",
+        "Menyusun jawaban...",
+        "Menyiapkan respons..."
+    ];
+
+    let index = 0;
+
+    const timer = setInterval(() => {
+        index = (index + 1) % activities.length;
+
+        const text = box.querySelector("#thinkingText");
+
+        if (text) {
+            text.textContent = activities[index];
+        }
+    }, 1800);
+
+    window.scrollTo(0, document.body.scrollHeight);
+
+    return {
+        element: box,
+        timer: timer
+    };
+}
+
+
+let lastUserMessage = "";
+let stopGeneration = false;
+let currentRequest = null;
+function handleSendClick() {
+    if (send.textContent.trim() === "⏹ Stop") {
+        stopGeneration = true;
+
+        if (currentRequest) {
+            currentRequest.abort();
+        }
+
+        return;
+    }
+
+    sendMessage();
+}
+async function sendMessage() {
+    const message = input.value.trim();
+
+    if (!message || send.disabled) return;
+
+    lastUserMessage = message;
+
+    await generateResponse(message, true);
+}
+
+async function generateResponse(message, addUserMessage = true) {
+    if (!message || send.disabled) return;
+
+    stopGeneration = false;
+    currentRequest = new AbortController();
+
+    welcome.style.display = "none";
+
+    if (addUserMessage) {
+        addMessage(message, "user");
+    }
+
+    input.value = "";
+    send.disabled = false;
+    send.textContent = "⏹ Stop";
+
+    const thinking = createThinking();
+
+    try {
+        const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            signal: currentRequest.signal,
+            body: JSON.stringify({
+                message: message
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("API belum tersedia.");
+        }
+
+        const data = await response.json();
+
+        if (!data.success && data.error) {
+            throw new Error(data.error);
+        }
+
+        const reply = data.reply || data.message;
+
+        if (!reply) {
+            throw new Error("Jawaban AI kosong.");
+        }
+
+        if (!stopGeneration) {
+            await typeAIMessage(reply);
+        }
+
+    } catch (error) {
+        if (error.name === "AbortError") {
+            console.log("Generasi dihentikan.");
+        } else {
+            addMessage(
+                "Maaf, IndoX AI mengalami masalah saat menjawab.",
+                "ai"
+            );
+
+            console.error("IndoX AI:", error);
+        }
+
+    } finally {
+        clearInterval(thinking.timer);
+        thinking.element.remove();
+
+        currentRequest = null;
+        stopGeneration = false;
+
+        send.disabled = false;
+        send.textContent = "Kirim";
+
+        input.focus();
+    }
+}
+input.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
+});
+
+async function regenerateResponse() {
+    if (!lastUserMessage || send.disabled) return;
+
+    const chat = chatHistory.find(
+        c => c.id === currentChatId
+    );
+
+    if (chat) {
+        const lastAIIndex = chat.messages
+            .map(msg => msg.type)
+            .lastIndexOf("ai");
+
+        if (lastAIIndex !== -1) {
+            chat.messages.splice(lastAIIndex, 1);
+        }
+    }
+
+    const aiMessages = messages.querySelectorAll(".message.ai");
+    if (aiMessages.length > 0) {
+        aiMessages[aiMessages.length - 1].remove();
+    }
+
+    saveHistory();
+
+    await generateResponse(lastUserMessage, false);
+}
+
+
+async function typeAIMessage(text) {
+    const div = document.createElement("div");
+    div.className = "message ai";
+
+    messages.appendChild(div);
+
+    let stopped = false;
+
+    for (let i = 0; i < text.length; i++) {
+        if (stopGeneration) {
+            stopped = true;
+            break;
+        }
+
+        div.textContent += text[i];
+        messages.scrollTop = messages.scrollHeight;
+
+        const delay = text[i] === " " ? 10 : 20;
+
+        await new Promise(resolve => setTimeout(resolve, delay));
+    }
+
+    if (!stopped) {
+        const regenerateBtn = document.createElement("button");
+        regenerateBtn.textContent = "🔄 Buat ulang";
+        regenerateBtn.title = "Buat ulang jawaban AI";
+        regenerateBtn.style.display = "block";
+        regenerateBtn.style.marginTop = "12px";
+        regenerateBtn.style.fontSize = "12px";
+        regenerateBtn.onclick = regenerateResponse;
+
+        div.appendChild(regenerateBtn);
+    }
+
+    let chat = chatHistory.find(
+        c => c.id === currentChatId
+    );
+
+    if (!chat) {
+        chat = {
+            id: currentChatId,
+            title: "Percakapan baru",
+            messages: []
+        };
+
+        chatHistory.unshift(chat);
+    }
+
+    if (!stopped) {
+        chat.messages.push({
+            text: text,
+            type: "ai"
+        });
+
+        saveHistory();
+    }
+}
+
+
+renderHistory();
+</script>
+
+</body>
+</html>
