@@ -350,6 +350,9 @@ button:disabled {
 }
 
 </style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
 </head>
 
 <body>
@@ -521,10 +524,16 @@ function newChat() {
 
     document.getElementById("sidebar").classList.remove("open");
 }
+
 function addMessage(text, type) {
     const div = document.createElement("div");
     div.className = "message " + type;
-    div.textContent = text;
+
+    if (type === "ai") {
+        renderCodeBlocks(div, text);
+    } else {
+        div.textContent = text;
+    }
 
     messages.appendChild(div);
 
@@ -536,7 +545,9 @@ function addMessage(text, type) {
         if (!chat) {
             chat = {
                 id: currentChatId,
-                title: type === "user" ? text.slice(0, 35) : "Percakapan baru",
+                title: type === "user"
+                    ? text.slice(0, 35)
+                    : "Percakapan baru",
                 messages: []
             };
 
@@ -556,6 +567,7 @@ function addMessage(text, type) {
         behavior: "smooth"
     });
 }
+
 function createThinking() {
     const box = document.createElement("div");
     box.className = "thinking";
@@ -780,9 +792,47 @@ function renderCodeBlocks(container, text) {
 
             header.append(label, copy);
 
+const download = document.createElement("button");
+download.textContent = "⬇ Download";
+
+download.onclick = () => {
+    const extensions = {
+        html: "html",
+        css: "css",
+        javascript: "js",
+        js: "js",
+        python: "py",
+        json: "json",
+        text: "txt"
+    };
+
+    const extension =
+        extensions[language.toLowerCase()] || "txt";
+
+    const blob = new Blob([code], {
+        type: "text/plain;charset=utf-8"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "indox-code." + extension;
+    link.click();
+
+    URL.revokeObjectURL(url);
+};
+
+header.appendChild(download);
+
             const pre = document.createElement("pre");
             const codeElement = document.createElement("code");
             codeElement.textContent = code;
+codeElement.className = "language-" + language.toLowerCase();
+
+if (window.hljs) {
+    hljs.highlightElement(codeElement);
+}
             pre.appendChild(codeElement);
 
             frame.append(header, pre);
