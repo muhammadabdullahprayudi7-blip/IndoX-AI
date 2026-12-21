@@ -395,6 +395,22 @@ button:disabled {
 <div id="messages"></div>
 
 <div class="composer">
+<button id="voiceToggle" onclick="toggleVoice()">
+<select id="voiceSpeed" onchange="speechRate = Number(this.value)">
+    <option value="0.7">Lambat</option>
+    <option value="1" selected>Normal</option>
+    <option value="1.3">Cepat</option>
+    <option value="1.5">Sangat Cepat</option>
+</select>
+<select id="voiceMode">
+    <option value="normal">Baca Normal</option>
+    <option value="word">Kata demi Kata</option>
+</select>
+<button id="voiceStop" onclick="stopVoice()">
+    ⏹ Stop Voice
+</button>
+    🔇 Unmute
+</button>
     <textarea
         id="input"
         placeholder="Tanyakan sesuatu kepada IndoX AI..."
@@ -863,8 +879,86 @@ if (window.hljs) {
 }
 
 
+// ==============================
+// INDOX AI VOICE SYSTEM
+// ==============================
+
+let voiceEnabled = false;
+let currentSpeech = null;
+let speechRate = 1;
+let currentWordIndex = 0;
+
+function speakAI(text) {
+    if (!voiceEnabled || !("speechSynthesis" in window)) return;
+
+    window.speechSynthesis.cancel();
+
+    const cleanText = text
+        .replace(/```[\s\S]*?```/g, "Kode program.")
+        .replace(/[#*_`]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    if (!cleanText) return;
+
+    currentSpeech = new SpeechSynthesisUtterance(cleanText);
+    currentSpeech.lang = "id-ID";
+    currentSpeech.rate = speechRate;
+
+    const voiceMode = document.getElementById("voiceMode").value;
+
+    currentSpeech.onboundary = (event) => {
+        if (event.name === "word") {
+            currentWordIndex++;
+
+            if (voiceMode === "word") {
+                console.log("Sedang membaca kata ke:", currentWordIndex);
+            }
+        }
+    };
+
+    currentSpeech.onstart = () => {
+        currentWordIndex = 0;
+    };
+
+    currentSpeech.onend = () => {
+        currentSpeech = null;
+        currentWordIndex = 0;
+    };
+
+    window.speechSynthesis.speak(currentSpeech);
+}
+
+function muteAI() {
+    voiceEnabled = false;
+    window.speechSynthesis.cancel();
+    currentSpeech = null;
+}
+
+function stopVoice() {
+    window.speechSynthesis.cancel();
+    currentSpeech = null;
+    currentWordIndex = 0;
+}
+
+function unmuteAI() {
+    voiceEnabled = true;
+}
+
+function toggleVoice() {
+    const button = document.getElementById("voiceToggle");
+
+    if (voiceEnabled) {
+        muteAI();
+        button.textContent = "🔇 Unmute";
+    } else {
+        unmuteAI();
+        button.textContent = "🔊 Mute";
+    }
+}
 async function typeAIMessage(text) {
     const div = document.createElement("div");
+    speakAI(text);
     div.className = "message ai";
 
     messages.appendChild(div);
@@ -904,6 +998,7 @@ async function typeAIMessage(text) {
             }
 
             if (stopped) break;
+
 
             const wrapper = document.createElement("div");
             renderCodeBlocks(wrapper, match[0]);
